@@ -1,0 +1,10 @@
+/* Estilos das escalas (painel do maquinista e escalas do admin) */
+.esc-nav{display:flex;gap:.5rem;flex-wrap:wrap;margin:.8rem 0}
+.esc-kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:.8rem;margin:.8rem 0}
+.esc-kpis .card b{display:block;font-size:1.8rem}
+.esc-hoje{border-left:6px solid #0072bc}
+.esc-hoje .esc-linha{font-size:1.8rem;font-weight:700}
+.esc-tag{display:inline-block;padding:.15rem .6rem;border-radius:999px;font-size:.8rem;font-weight:600;color:#fff;background:#667}
+.st-cumprido{background:#17803d}.st-falhado{background:#b00020}.st-hoje{background:#0072bc}.st-pendente{background:#8a6d00}.st-folga{background:#667}
+.esc-grid td,.esc-grid th{text-align:center;white-space:nowrap;font-size:.85rem}
+.c-cumprido{background:#e3f4e8}.c-falhado{background:#fbe3e6}.c-hoje{background:#dcecf8}.c-pendente{background:#fff4d6}.c-folga{background:#eef0f3;color:#667}

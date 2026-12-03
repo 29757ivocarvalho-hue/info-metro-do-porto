@@ -1,0 +1,45 @@
+Metro do Porto · Instalação e manutenção
+
+1. Instala as extensões PHP pdo_mysql, mbstring, iconv, OpenSSL, cURL, fileinfo e SimpleXML.
+   Em XAMPP, usa o projeto em C:\xampp\htdocs\metro e abre http://localhost/metro/.
+   Instala as versões fixadas em composer.lock com composer install.
+2. Numa instalação nova, importa sql/metro.sql e sql/escalas.sql. Numa base já existente,
+   evita reimportar metro.sql. Usa sql/escalas.sql para criar tabelas em falta e
+   sql/gemini_chat.sql se precisares da chave cifrada na base.
+3. Cria uma conta MariaDB dedicada com palavra-passe aleatória. Aplica os GRANT de
+   sql/privilegios.sql e configura DB_USER, DB_PASSWORD, DB_HOST e DB_NAME. Mantém a
+   conta de manutenção separada. Em ligações remotas, usa DB_TLS_CA e valida TLS.
+4. Copia .env.example para uma configuração privada, com valores próprios.
+   Define METRO_ENV_DIR no serviço com o caminho absoluto da pasta que contém .env,
+   fora da raiz pública. Em desenvolvimento local, a aplicação também pode ler o
+   .env da pasta do projeto, cujo acesso por HTTP é bloqueado pelo Apache.
+5. Para a instalação inicial local, gera um METRO_SETUP_TOKEN aleatório com pelo menos
+   32 caracteres. Cria o primeiro administrador em setup.php e retira o token. O
+   instalador está desativado em produção. Para uma instalação nova em produção,
+   prepara a conta numa base isolada e transfere-a por cópia cifrada.
+6. Para o Google OAuth, configura GOOGLE_CLIENT_ID, GOOGLE_CLIENT_SECRET e o URI
+   APP_BASE_URL/google_callback.php na Google Cloud Console. O login usa contas já
+   existentes com Gmail ou um endereço gerido pelo Google Workspace. Usa os dados de
+   GMAIL_USERNAME e GMAIL_APP_PASSWORD apenas no serviço de recuperação de senha.
+7. Para o assistente, configura GEMINI_API_KEY no servidor e seleciona GEMINI_MODEL.
+   Se não definires GEMINI_API_KEY, o painel pode guardar uma chave cifrada na BD.
+   Gera uma chave mestra aleatória de 32 bytes para CHAT_KEY_ENCRYPTION_KEY e mantém-na
+   separada da BD. Ao trocar a chave mestra, volta a guardar a chave Gemini cifrada.
+   O modelo predefinido é gemini-flash-lite-latest. Para verificar o catálogo da chave ativa,
+   executa php manutencao/gemini-modelos.php. O Gemini recebe apenas um tema público
+   e referências curtas para organizar os resultados. O PHP consulta as fontes e
+   monta a resposta. As escalas são respondidas localmente. Usa METRO_CHAT_ENABLED=0
+   para desativar o assistente nesta instalação.
+8. Em produção, usa um VirtualHost HTTPS com APP_ENV=production, APP_BASE_URL em HTTPS
+   e METRO_PRIVATE_DIR absoluto fora da raiz pública, com acesso exclusivo ao serviço.
+   Redireciona todo o HTTP para HTTPS no VirtualHost. Liga APP_HSTS=1 apenas depois de
+   validar HTTPS no domínio. Configura o PHP para registar erros privadamente e
+   usa o formato de log do Apache sem a query string, sobretudo em reset.php e
+   google_callback.php. Vê deploy/infinityfree/PUBLICAR.md para as verificações de publicação.
+9. Guarda a BD, os documentos privados e a configuração em cópias cifradas separadas.
+   manutencao/backup-mariadb.ps1 cria uma cópia MariaDB protegida por DPAPI no Windows
+   e permite validar o restauro numa base temporária. O Windows do operador deve ter
+   acesso à chave DPAPI. Usa uma cópia externa com chave recuperável para continuidade.
+10. Executa o teste de regressão na CLI com METRO_TEST_DB_USER numa instância isolada:
+    php tests/security.php. O teste só cria e remove um esquema descartável. A opção
+    METRO_TEST_LIVE_GEMINI=1 faz um pedido real ao Gemini com a chave configurada.

@@ -1,0 +1,13 @@
+Options -Indexes -MultiViews
+AcceptPathInfo Off
+
+RewriteEngine On
+RewriteRule "(^|/)(?:\.[^/]+|vendor|sql|atualizacao_escalas|tests|manutencao|frontend|node_modules|previews|deploy|dist)(?:/|$)" - [F,NC]
+
+<FilesMatch "(?i)^(?:\..+|composer\.(?:json|lock)|(?:bootstrap|deployment|deployment_config|database|inc|roles|auth_config|gemini|chat_secrets|chat_reference|ui|private_uploads|escalas_lib|teste_config)\.php|(?:client_secret[^/]*|credentials[^/]*|service[-_]account[^/]*|[^/]*oauth[^/]*token[^/]*|tokens?|application_default_credentials)\.json|LEIAME\.txt|cache_noticias\.json|.*\.(?:sql|log|ini|bak|old|zip|tgz|gz|tar|7z|pem|key|crt|pfx|p12|dpapi|ps1|dump|md))$">
+    Require all denied
+</FilesMatch>
+
+Header always set X-Content-Type-Options "nosniff"
+Header always set X-Frame-Options "DENY"
+Header always set Permissions-Policy "camera=(), microphone=(), geolocation=()"
